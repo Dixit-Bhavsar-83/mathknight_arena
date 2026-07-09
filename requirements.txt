@@ -1,0 +1,9 @@
+Flask==3.0.3
+gunicorn==22.0.0
+cryptography==43.0.1
+
+# Optional — only needed if you set SUPABASE_URL / SUPABASE_KEY env vars
+supabase==2.7.4
+
+# Optional — only needed if you set GSPREAD_CREDS_JSON / GSPREAD_SHEET_KEY env vars
+gspread==6.1.2

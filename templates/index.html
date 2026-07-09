@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>MathKnight Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-base:#0B0F19;
+    --bg-card:#131826;
+    --bg-card-2:#171D2E;
+    --border-soft:#232B40;
+    --text-dim:#8892A6;
+    --accent-orange:#FF7A45;
+    --accent-red:#FF3B5C;
+    --accent-gold:#FFC94A;
+    --accent-violet:#7F77DD;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg-base);
+    color:#EAF0FB;
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .font-display{font-family:'Sora',sans-serif;}
+  .hidden-view{display:none !important;}
+
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-thumb{background:#2A3350;border-radius:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  .glass{
+    background:rgba(19,24,38,0.72);
+    border:1px solid rgba(255,255,255,0.06);
+    backdrop-filter:blur(14px);
+  }
+
+  /* Splash */
+  #splash-screen{
+    position:fixed;inset:0;z-index:100;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:radial-gradient(ellipse at center, #131a2c 0%, #0B0F19 70%);
+    transition:opacity .6s ease;
+  }
+  .splash-logo{
+    width:104px;height:104px;border-radius:28px;
+    background:linear-gradient(145deg,#FF7A45,#FF3B5C);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.08), 0 20px 60px -10px rgba(255,59,92,0.55), 0 0 80px -10px rgba(255,122,69,0.45);
+    animation:splashIn 900ms cubic-bezier(.2,.9,.25,1) both, glow 2.2s ease-in-out infinite;
+  }
+  @keyframes splashIn{0%{opacity:0;transform:scale(.5) translateY(10px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+  @keyframes glow{
+    0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 60px -10px rgba(255,59,92,0.45),0 0 60px -10px rgba(255,122,69,0.35);}
+    50%{box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 20px 70px -8px rgba(255,59,92,0.65),0 0 100px -10px rgba(255,122,69,0.55);}
+  }
+  .splash-title{animation:fadeUp 900ms 150ms cubic-bezier(.2,.9,.25,1) both;}
+  .splash-sub{animation:fadeUp 900ms 300ms cubic-bezier(.2,.9,.25,1) both;}
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(8px);}100%{opacity:1;transform:translateY(0);}}
+
+  .fade-enter{animation:viewFade 420ms ease both;}
+  @keyframes viewFade{0%{opacity:0;transform:translateY(6px);}100%{opacity:1;transform:translateY(0);}}
+
+  input, select{background:#0F1422;border:1px solid #232B40;color:#EAF0FB;}
+  input::placeholder{color:#5D6786;}
+  input:focus, select:focus{outline:none;border-color:#FF7A45;box-shadow:0 0 0 3px rgba(255,122,69,0.15);}
+
+  .btn-primary{
+    background:linear-gradient(135deg,#FF7A45,#FF3B5C);
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 10px 30px -8px rgba(255,59,92,.55);
+  }
+  .btn-primary:active{transform:scale(.97);}
+  .btn-primary:disabled{opacity:.5;box-shadow:none;}
+
+  /* Navbar — SVG icons + neon glow micro-interactions */
+  .nav-item{
+    transition:transform .25s cubic-bezier(.2,.9,.25,1), color .25s ease, filter .25s ease;
+    color:var(--text-dim);
+  }
+  .nav-item svg{transition:filter .25s ease;}
+  .nav-item.active{transform:translateY(-4px);}
+  .nav-item[data-nav="home"].active{color:var(--accent-orange);filter:drop-shadow(0 0 8px rgba(255,122,69,.85));}
+  .nav-item[data-nav="chat"].active{color:var(--accent-violet);filter:drop-shadow(0 0 8px rgba(127,119,221,.85));}
+  .nav-item[data-nav="game"].active{color:var(--accent-red);filter:drop-shadow(0 0 8px rgba(255,59,92,.85));}
+  .nav-item[data-nav="profile"].active{color:var(--accent-gold);filter:drop-shadow(0 0 8px rgba(255,201,74,.85));}
+  .nav-dot{opacity:0;transform:scale(0);transition:all .2s ease;}
+  .nav-item.active .nav-dot{opacity:1;transform:scale(1);}
+
+  .metric-card{background:linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-2) 100%);border:1px solid var(--border-soft);}
+  .pulse-ring{position:absolute;inset:0;border-radius:24px;background:linear-gradient(135deg,#FF7A45,#FF3B5C);opacity:.18;filter:blur(30px);}
+
+  .coin{
+    background:radial-gradient(circle at 35% 30%, #FFE39B, #FFC94A 55%, #C98A12 100%);
+    box-shadow:0 0 0 3px rgba(255,201,74,.25), 0 8px 20px -4px rgba(255,201,74,.5);
+    animation:spin 2.4s linear infinite;
+  }
+  @keyframes spin{0%{transform:rotateY(0deg);}100%{transform:rotateY(360deg);}}
+
+  .option-btn{background:#131826;border:1px solid #232B40;transition:all .15s ease;}
+  .option-btn:active{transform:scale(.97);}
+  .option-btn.correct{background:rgba(34,197,94,.15) !important;border-color:#22C55E !important;color:#7CF3A6;}
+  .option-btn.wrong{background:rgba(239,68,68,.15) !important;border-color:#EF4444 !important;color:#FCA5A5;}
+
+  .timer-ring{transition:stroke-dashoffset 1s linear, stroke .3s ease;}
+
+  .toast-pop{animation:popIn .28s cubic-bezier(.2,1.4,.4,1) both, popOut .28s ease 1.35s both;}
+  @keyframes popIn{0%{opacity:0;transform:translate(-50%,-40%) scale(.6);}100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+  @keyframes popOut{0%{opacity:1;}100%{opacity:0;transform:translate(-50%,-60%) scale(.9);}}
+
+  .podium-1{height:150px;} .podium-2{height:105px;} .podium-3{height:80px;}
+  .avatar-ring{box-shadow:0 0 0 3px #0B0F19,0 0 0 5px var(--ring-color,#FF7A45);}
+
+  .chat-bubble-me{background:linear-gradient(135deg,#FF7A45,#FF3B5C);}
+  .chat-bubble-bot{background:#171D2E;border:1px solid #232B40;}
+
+  .toggle-eye{cursor:pointer;color:#5D6786;}
+  .toggle-eye:hover{color:#8892A6;}
+
+  /* Dual-layer performance graph */
+  .chart-scroll{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
+  .chart-page{scroll-snap-align:start;}
+  .chart-glow canvas{filter:drop-shadow(0 0 14px rgba(255,90,110,.35)) drop-shadow(0 0 26px rgba(255,122,69,.18));}
+  .scroll-dot{width:6px;height:6px;border-radius:999px;background:#232B40;transition:all .2s ease;}
+  .scroll-dot.active{background:var(--accent-orange);width:16px;}
+
+  /* Admin overlay */
+  .admin-overlay{position:fixed;inset:0;z-index:200;background:rgba(5,7,13,.88);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;animation:viewFade .25s ease both;}
+  .shake{animation:shake .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+
+  .podium-1{height:150px;} .podium-2{height:105px;} .podium-3{height:80px;}
+  @media (max-width:420px){.podium-1{height:120px;} .podium-2{height:85px;} .podium-3{height:65px;}}
+</style>
+</head>
+<body>
+
+<!-- ============================= SPLASH SCREEN ============================= -->
+<div id="splash-screen">
+  <div class="splash-logo font-display text-white text-4xl font-800">MK</div>
+  <h1 class="splash-title font-display text-2xl font-bold mt-6 tracking-wide">MathKnight <span style="color:#FF7A45">Arena</span></h1>
+  <p class="splash-sub text-sm mt-2" style="color:var(--text-dim)">Sharpen your mind. Climb the leaderboard.</p>
+  <p class="absolute bottom-8 text-xs tracking-widest" style="color:#4B5573">Development by Dixit Bhavsar</p>
+</div>
+
+<!-- ============================= AUTH SCREEN ============================= -->
+<div id="auth-screen" class="hidden-view min-h-screen w-full flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-md">
+
+    <div class="text-center mb-6">
+      <div class="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center font-display text-xl font-bold text-white" style="background:linear-gradient(145deg,#FF7A45,#FF3B5C)">MW</div>
+      <h1 class="font-display text-xl font-bold">Welcome to Maths world</h1>
+      <p class="text-sm mt-1" style="color:var(--text-dim)">Register your R.V Creation or log back in.</p>
+    </div>
+
+    <div class="flex glass rounded-2xl p-1 mb-5">
+      <button id="tab-register" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition" style="background:linear-gradient(135deg,#FF7A45,#FF3B5C)">Create Account</button>
+      <button id="tab-login" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition" style="color:var(--text-dim)">Login with PIN</button>
+    </div>
+
+    <form id="register-form" class="glass rounded-2xl p-5 space-y-4 fade-enter">
+      <div class="flex justify-center">
+        <label for="avatar-input" class="relative cursor-pointer group">
+          <img id="avatar-preview" src="/static/avatars/default_avatar.png" class="w-24 h-24 rounded-full object-cover border-2" style="border-color:#232B40" />
+          <span class="absolute bottom-0 right-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background:linear-gradient(135deg,#FF7A45,#FF3B5C)">+</span>
+        </label>
+        <input type="file" id="avatar-input" accept="image/*" class="hidden" />
+      </div>
+
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">Full Name</label>
+        <input type="text" id="reg-full-name" placeholder="e.g. Arjun Mehta" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" required />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-medium" style="color:var(--text-dim)">Date of Birth</label>
+          <input type="date" id="reg-dob" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" required />
+        </div>
+        <div>
+          <label class="text-xs font-medium" style="color:var(--text-dim)">Class</label>
+          <select id="reg-class" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" required>
+            <option value="">Select</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="custom-degree-wrap" class="hidden-view">
+        <label class="text-xs font-medium" style="color:var(--text-dim)">Degree / Program</label>
+        <input type="text" id="reg-custom-degree" placeholder="e.g. BBA, BCA" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" />
+      </div>
+
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">Email Address</label>
+        <input type="email" id="reg-email" placeholder="name@example.com" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" required />
+      </div>
+
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">Phone Number</label>
+        <div class="flex mt-1 rounded-xl overflow-hidden" style="border:1px solid #232B40">
+          <span class="px-3 py-2.5 text-sm" style="background:#0F1422;color:var(--text-dim)">+91</span>
+          <input type="tel" id="reg-phone" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2.5 text-sm" style="border:none" required />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">Username <span style="color:#5D6786">(must start with #)</span></label>
+        <input type="text" id="reg-username" placeholder="#dev" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" required />
+      </div>
+
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">6-Digit Recovery PIN</label>
+        <div class="relative mt-1">
+          <input type="password" id="reg-pin" maxlength="6" inputmode="numeric" placeholder="••••••" class="w-full px-3 py-2.5 rounded-xl text-sm tracking-[6px]" required />
+          <span class="toggle-eye absolute right-3 top-1/2 -translate-y-1/2 text-lg" data-target="reg-pin">&#128065;</span>
+        </div>
+      </div>
+
+      <p id="register-error" class="text-xs text-center" style="color:#FF7A7A"></p>
+      <button type="submit" id="register-submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold text-white">Create My Knight Profile</button>
+    </form>
+
+    <form id="login-form" class="hidden-view glass rounded-2xl p-5 space-y-4 fade-enter">
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">Username or Phone</label>
+        <input type="text" id="login-identifier" placeholder="#dev or 9876543210" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm" required />
+      </div>
+      <div>
+        <label class="text-xs font-medium" style="color:var(--text-dim)">6-Digit PIN</label>
+        <div class="relative mt-1">
+          <input type="password" id="login-pin" maxlength="6" inputmode="numeric" placeholder="••••••" class="w-full px-3 py-2.5 rounded-xl text-sm tracking-[6px]" required />
+          <span class="toggle-eye absolute right-3 top-1/2 -translate-y-1/2 text-lg" data-target="login-pin">&#128065;</span>
+        </div>
+      </div>
+      <p id="login-error" class="text-xs text-center" style="color:#FF7A7A"></p>
+      <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold text-white">Restore My Profile</button>
+    </form>
+
+  </div>
+</div>
+
+<!-- ============================= MAIN APP SHELL ============================= -->
+<div id="main-app" class="hidden-view min-h-screen w-full pb-24">
+  <div id="view-home" class="hidden-view fade-enter"></div>
+  <div id="view-chat" class="hidden-view fade-enter"></div>
+  <div id="view-game-select" class="hidden-view fade-enter"></div>
+  <div id="view-profile" class="hidden-view fade-enter"></div>
+
+  <!-- Bottom Navbar — SVG icons, no emojis -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 glass border-t" style="border-color:#1A2033">
+    <div class="max-w-md mx-auto flex justify-around items-center py-2.5">
+      <button data-nav="home" class="nav-item active flex flex-col items-center gap-1 px-4 py-1 text-xs font-medium">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
+        Home<span class="nav-dot w-1 h-1 rounded-full" style="background:currentColor"></span>
+      </button>
+      <button data-nav="chat" class="nav-item flex flex-col items-center gap-1 px-4 py-1 text-xs font-medium">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        Chat<span class="nav-dot w-1 h-1 rounded-full" style="background:currentColor"></span>
+      </button>
+      <button data-nav="game" class="nav-item flex flex-col items-center gap-1 px-4 py-1 text-xs font-medium">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg>
+        Game<span class="nav-dot w-1 h-1 rounded-full" style="background:currentColor"></span>
+      </button>
+      <button data-nav="profile" class="nav-item flex flex-col items-center gap-1 px-4 py-1 text-xs font-medium">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+        Profile<span class="nav-dot w-1 h-1 rounded-full" style="background:currentColor"></span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ============================= FULLSCREEN GAME ARENA ============================= -->
+<div id="game-arena" class="hidden-view fixed inset-0 z-50" style="background:var(--bg-base)"></div>
+
+<!-- ============================= FULLSCREEN LEADERBOARD ============================= -->
+<div id="leaderboard-screen" class="hidden-view fixed inset-0 z-50 overflow-y-auto" style="background:var(--bg-base)"></div>
+
+<!-- ============================= HIDDEN ADMIN LOGIN OVERLAY ============================= -->
+<div id="admin-overlay" class="hidden-view admin-overlay px-4">
+  <div class="glass rounded-2xl p-6 w-full max-w-xs">
+    <div class="flex items-center justify-center mb-4">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#FF7A45,#FF3B5C)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+    </div>
+    <h2 class="font-display text-base font-bold text-center mb-1">Administrator Access</h2>
+    <p class="text-xs text-center mb-4" style="color:var(--text-dim)">Restricted pathway. Authorized personnel only.</p>
+    <form id="admin-login-form" class="space-y-3">
+      <input type="text" id="admin-username" placeholder="Admin Username" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl text-sm" required />
+      <input type="password" id="admin-pin" maxlength="6" inputmode="numeric" placeholder="6-Digit PIN" class="w-full px-3 py-2.5 rounded-xl text-sm tracking-[6px]" required />
+      <p id="admin-login-error" class="text-xs text-center" style="color:#FF7A7A"></p>
+      <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-bold text-white">Unlock Dashboard</button>
+      <button type="button" id="admin-cancel-btn" class="w-full py-2.5 rounded-xl text-sm font-medium" style="color:var(--text-dim)">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================= AUDIO ENGINE ============================= -->
+<audio id="sound-win" src="/static/audio/win-sound.mp3?v={{ v }}" preload="auto"></audio>
+<audio id="sound-timeout" src="/static/audio/time-out-sound.mp3?v={{ v }}" preload="auto"></audio>
+
+<script src="/static/js/app.js?v={{ v }}"></script>
+</body>
+</html>
